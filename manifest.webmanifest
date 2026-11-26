@@ -1,0 +1,33 @@
+{
+  "name": "족장의 길 · 장유중앙교회",
+  "short_name": "족장의 길",
+  "description": "아브라함·이삭·야곱·요셉의 길을 우르에서 고센까지 실제 지형 3D 위에서 따라가는 지도",
+  "lang": "ko",
+  "id": "/patriarchs/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16120c",
+  "theme_color": "#16120c",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

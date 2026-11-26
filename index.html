@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>족장의 길 · 아브라함에서 요셉까지</title>
+<meta name="description" content="아브라함, 이삭, 야곱, 요셉의 길을 우르에서 하란, 가나안, 애굽까지 실제 지형 3D 위에서 따라가고, 족장 시대의 삶을 함께 봅니다.">
+<meta property="og:title" content="족장의 길 · 3D 지도">
+<meta property="og:description" content="우르에서 고센까지, 아브라함·이삭·야곱·요셉과 함께 걷는 3D 지도">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#17120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="족장의 길">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="처음 화면">
+    <img src="icons/favicon.svg" alt="" width="40" height="40">
+    <span><b>족장의 길</b><small>FROM UR TO GOSHEN</small></span>
+  </a>
+  <nav class="modes" id="modes" aria-label="보기 선택">
+    <button data-mode="wide" class="on">우르에서 가나안</button>
+    <button data-mode="land">가나안과 애굽</button>
+    <button data-mode="life">족장 시대의 삶</button>
+  </nav>
+  <div class="actions">
+    <button id="installBtn" class="installBtn" hidden>앱으로 받기</button>
+    <button id="sourceBtn" class="quiet">자료</button>
+    <button id="helpBtn" class="quiet">도움말</button>
+  </div>
+</header>
+<div class="subbar"><nav id="tabs" aria-label="여정 선택"></nav></div>
+
+<main>
+  <section class="map" aria-label="3D 지도">
+    <div class="host" id="host-wide"><div class="scene"></div><div class="labels"></div></div>
+    <div class="host" id="host-land" hidden><div class="scene"></div><div class="labels"></div></div>
+    <div class="mapTitle" id="mapTitle"></div>
+    <div class="legend" id="legend"></div>
+
+    <div class="tools" role="group" aria-label="지도 도구">
+      <button id="fitBtn" title="전체 보기">전체</button>
+      <button id="moreBtn" class="more" aria-expanded="false">⚙ 설정</button>
+      <button id="viewBtn" title="위에서 보기 / 비스듬히 보기">2D</button>
+      <div class="exag" title="지형 높이"><span>지형</span><button data-exag="1">낮게</button><button data-exag="2" class="on">보통</button><button data-exag="3">높게</button></div>
+      <button id="pinBtn" aria-pressed="false" title="정치·경제·생활 이야기를 지도에 표시">사회상 핀</button>
+      <button id="modernBtn" aria-pressed="false" title="오늘날 지명">현대 지명</button>
+    </div>
+
+    <div class="player" id="player">
+      <button id="prevBtn" aria-label="이전 장소">⏮</button>
+      <button id="playBtn" class="play" aria-label="따라가기"><span>▶</span><em>따라가기</em></button>
+      <button id="nextBtn" aria-label="다음 장소">⏭</button>
+      <div class="track" id="track"><div class="fill" id="trackFill"></div><div id="ticks"></div></div>
+      <button id="speedBtn" class="speed" aria-label="속도">1×</button>
+    </div>
+    <p class="hint" id="hint">끌어서 이동 · 오른쪽 끌기·두 손가락으로 회전 · 휠·벌리기로 확대</p>
+
+    <section id="life" class="lifePage" hidden aria-label="족장 시대의 삶"></section>
+
+    <div id="loading" role="status"><div class="spin"></div><span id="loadText">지형을 불러오고 있습니다…</span></div>
+    <div id="error" hidden>3D 지도를 불러오지 못했습니다. 최신 크롬·사파리·엣지에서 다시 열어 주세요. 오른쪽(아래)의 해설과 ‘족장 시대의 삶’은 그대로 읽을 수 있습니다.</div>
+  </section>
+
+  <aside id="panel" aria-live="polite">
+    <div id="journeyHead"></div>
+    <div id="stopDetail"></div>
+    <div id="stopList"></div>
+  </aside>
+</main>
+
+<dialog id="help">
+  <button class="close" data-close aria-label="닫기">×</button>
+  <span class="eyebrow">HOW TO USE</span>
+  <h2>지도를 따라 걷는 방법</h2>
+  <h3>세 가지 보기</h3>
+  <p><b>우르에서 가나안</b>은 메소포타미아에서 가나안까지 1,800km를 담은 넓은 지형 지도입니다. 아브람의 부르심, 리브가를 데려온 길, 야곱의 도피와 20년을 따라갑니다. <b>가나안과 애굽</b>은 세겜에서 고센 땅까지를 자세한 지형으로 보여 주며, 장막과 제단, 모리아, 이삭의 우물, 얍복 나루, 요셉과 야곱 가족의 길을 따라갑니다. <b>족장 시대의 삶</b>은 주변 세계의 연표, 족장들의 생애, 은을 달아 주던 거래, 장막 생활을 정리한 쪽입니다.</p>
+  <h3>따라가기</h3>
+  <p><b>▶ 따라가기</b>를 누르면 길을 따라 사람이 걸어가고, 도착할 때마다 해설이 열립니다. ⏮ ⏭ 로 한 곳씩 옮기고, 1×를 눌러 속도를 바꿉니다. 지명을 누르면 그곳이 나오는 여정으로 바로 갑니다.</p>
+  <h3>지도 도구</h3>
+  <p><b>사회상 핀</b>을 켜면 💰 경제 · 👑 정치 · 🏠 생활 이야기가 지도에 나타납니다. <b>현대 지명</b>은 오늘날의 위치 이름을, <b>지형</b>은 높낮이 과장 정도를 바꿉니다. 넓은 지도는 지형 차이가 잘 보이도록 높이를 더 크게 과장했습니다.</p>
+  <h3>근거 표시</h3>
+  <p>해설 아래의 꼬리표는 내용의 근거를 구분합니다. <span class="tag text">본문</span> 성경 기록, <span class="tag arch">고고학</span> 발굴 자료, <span class="tag trad">전승</span> 후대 전승, <span class="tag model">학설</span> 학자들의 해석·모델, <span class="tag debate">논쟁</span> 견해가 갈리는 부분입니다. 성경이 길을 말하지 않는 곳은 지형과 옛 교역로를 따라 추정한 길입니다.</p>
+</dialog>
+
+<dialog id="sources">
+  <button class="close" data-close aria-label="닫기">×</button>
+  <span class="eyebrow">SOURCES &amp; NOTES</span>
+  <h2>자료와 기준</h2>
+  <h3>본문</h3>
+  <p>창세기 11:27–50:26을 기준으로 하고, 지명·인명과 인용은 <b>개역개정</b>을 따랐습니다. 관련 구절(수 24장, 대하 3:1, 삼상 10:2, 렘 31:15, 히 11장 등)을 함께 참고했습니다.</p>
+  <h3>고고학·역사 자료</h3>
+  <p>우르(울리 발굴), 마리 문서, 함무라비 법전, 베니 하산 크눔호텝 2세 무덤 벽화, 텔 엘다바(아바리스) 발굴, 텔 발라타(세겜)·텔 도탄·텔 하로르·텔 데이르 알라 발굴 등 널리 알려진 자료를 바탕으로 했습니다. 노예 값과 시대 비교는 K. A. 키친의 연구를 따랐습니다. 장소 비정이 확정되지 않은 곳은 해설에 ‘추정’, ‘위치 미상’, ‘논쟁’으로 밝혔습니다.</p>
+  <h3>연대</h3>
+  <p>족장 시대의 연대는 전통 연대(아브람의 하란 출발 주전 2091년 무렵)와 중기 청동기 시대(주전 2000–1550 무렵)로 보는 견해 등이 있어 함께 적었습니다. 고대 근동 왕조 연대는 ‘중연대’ 기준 근사값입니다.</p>
+  <h3>지형</h3>
+  <p>‘가나안과 애굽’ 지형은 공개 지형 자료(Terrain Tiles · Mapzen/AWS Open Data — SRTM, GMTED, ETOPO1 등)로 만든 것입니다. ‘우르에서 가나안’ 넓은 지형은 ETOPO1 지형 그림(basemap 자료)에서 높이를 어림해 다시 만든 저해상도 지형이며, 해안선·호수·강은 GSHHG/WDB 자료를 따랐습니다. 아사드·타르타르 등 현대의 댐 호수는 지웠지만, 강줄기와 해안선은 오늘날의 모습입니다(고대 페르시아만 해안선은 지금보다 북쪽에 있었을 수 있습니다). 3D 표시에는 three.js(MIT)를 사용했습니다.</p>
+</dialog>
+
+<section id="installBar" class="installBar" hidden aria-label="앱 설치 안내">
+  <img src="icons/icon-192.png" alt="" width="44" height="44">
+  <div><b>앱으로 받아 두세요</b><small>홈 화면에서 바로 열립니다</small></div>
+  <button id="installBarBtn" class="gold">받기</button>
+  <button id="installBarClose" class="x" aria-label="닫기">×</button>
+</section>
+<dialog id="install">
+  <button class="close" data-close aria-label="닫기">×</button>
+  <span class="eyebrow">INSTALL APP</span>
+  <h2>족장의 길을 앱으로 받기</h2>
+  <div id="installBody"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
